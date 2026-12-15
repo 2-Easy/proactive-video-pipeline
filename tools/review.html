@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>主动交互 · 内部抽检</title>
+<style>
+body{margin:5vh auto;max-width:1040px;padding:0 4vw;font:16px/1.7 system-ui;color:#143732;background:#f2f6f3}header,main{display:flex;align-items:center;gap:18px;flex-wrap:wrap}header{justify-content:space-between}aside,article{flex:1 1 340px}article{background:white;border-radius:16px;padding:20px}video{width:100%;border-radius:12px;background:black}select,button{font:inherit;padding:8px;border:none;border-radius:8px;color:inherit;cursor:pointer}button{background:white;display:block;text-align:left;width:100%}button.active{background:#daf3e6}h3{margin:0}small{color:#47766d}summary{cursor:pointer}
+</style>
+<header><h2>主动交互 · 内部抽检</h2><select id="list" aria-label="选择样本"></select></header>
+<main><aside><video id="video" playsinline controls muted></video><small>画面补注 · 人工近似对齐 / 无声预览</small><p id="note"></p></aside><article><h3>原始 caption</h3><small>拖动视频进度条或点击原文。原文可能有误。</small><div id="rows"></div></article></main>
+<details><summary>查看生成提示词（建议先盲看画面）</summary><p id="prompt"></p></details>
+<script>
+const clips=/* CLIP_DATA */;
+const $=id=>document.getElementById(id), video=$('video'), list=$('list');
+clips.forEach((c,i)=>list.add(new Option(`${i+1}/${clips.length} · ${c.scene} · ${c.key}`,i)));
+function sync(){
+ const spans=clips[list.selectedIndex].spans;
+ const active=spans.reduce((a,[t],i)=>t<=video.currentTime?i:a,0);
+ Array.from($('rows').children).forEach((b,i)=>b.classList.toggle('active',i===active));
+ $('note').textContent=spans[active][2];
+}
+function select(){
+ const clip=clips[list.selectedIndex]; video.pause(); video.src=clip.file;video.load();
+ $('prompt').textContent=clip.prompt; $('rows').replaceChildren();
+ clip.spans.forEach(([t,text])=>{const b=document.createElement('button');b.textContent=`${t}s　${text}`;
+ b.onclick=()=>{video.currentTime=t;sync()};$('rows').append(b)});sync();
+}
+list.onchange=select;video.ontimeupdate=video.onseeked=sync;select();
+</script></html>
