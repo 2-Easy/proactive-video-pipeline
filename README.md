@@ -24,6 +24,10 @@ python -m proactive status runs/demo
 
 预期：测试通过，生成 2 个待处理编号，**不调用外网、不消耗 GPU**。测试会故意模拟无效视频、503、429 和 POST 超时，看到 `PENDING` 属预期；没有 FFmpeg 时媒体集成测试会跳过。`plan` 要求全新目录，续跑不要再 `plan`。
 
+## 集群 Skill
+
+使用模型算力集群时，让 AI 先读 [model-cluster/SKILL.md](skills/model-cluster/SKILL.md)，再按 [运行手册](docs/RUNBOOK.md) 操作。仓库包含 Skill 说明，不包含 `mcc` 客户端或登录凭据。请按团队指引安装 `mcc`，用本人账号登录。
+
 ## 首次真实试产
 
 阅读 [网关、Key 和 FP8](docs/GATEWAY.md) 后，在**能访问内网的授权计算环境**配置服务。`RUN` 应位于有足够空间、支持文件锁和原子重命名的持久卷；不要把生产目录设在笔记本临时盘。示例命令只在获得调用授权后执行：
